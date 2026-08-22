@@ -1,0 +1,43 @@
+# caia-pr-lifecycle-guard -- CP-17, enforces [[pr-branch-30min-lifecycle]].
+# network_mode: host is required (not a style choice) -- LiteLLM (STOL-1162
+# or_delegate target) is a k3s ClusterIP service (10.43.255.74:4000) that is
+# only routable from the host netns on this single-node k3s box, not from
+# docker-compose bridge networks (verified 2026-08-21: bridge -> 000,
+# host -> 401-needs-key). caia-network/stolution-network service-name
+# resolution is therefore unavailable to this container; peer services are
+# addressed via 127.0.0.1:<published-port> instead (all already
+# 127.0.0.1-bound on this host).
+services:
+  caia-pr-lifecycle-guard:
+    build: .
+    image: caia-pr-lifecycle-guard:0.2.0-cp17
+    container_name: caia-pr-lifecycle-guard
+    restart: unless-stopped
+    network_mode: host
+    labels:
+      - "preserve=true"
+      - "caia.component=pr-lifecycle-guard"
+      - "caia.ticket=CP-17"
+    env_file:
+      - /home/s903/.stolution-discord.env
+      - /home/s903/.config/caia/atlassian.env
+      - /home/s903/.config/caia/github.env
+      - /home/s903/.stolution-vault/caia-pr-lifecycle-guard.env
+    environment:
+      - GITHUB_REPOS=prakashgbid/caia,prakashgbid/caia-platform,prakashgbid/stolution
+      - JIRA_BASE_URL=https://thivaan.atlassian.net
+      - JIRA_PROJECT_KEY=CAIA
+      - GUARD_POLL_INTERVAL_MINUTES=5
+      - GUARD_API_PORT=9170
+      # --- CP-17 enhancement feature flags (safe rollout; see app/config.py) ---
+      - GUARD_ENABLE_AUTO_CLOSE_STALE=true
+      - GUARD_ENABLE_AUTO_REBASE=true
+      - GUARD_ENABLE_P1_STALE_ESCALATION=true
+      - GUARD_ENABLE_ADMIN_MERGE_SECURITY_RED=false
+      - GUARD_ENABLE_HOURLY_SWEEP=true
+      - GUARD_STALE_AUTOCLOSE_HOURS=24
+      - GUARD_STALE_P1_HOURS=48
+      - GUARD_HOURLY_SWEEP_MINUTE=0
+      - MONITOR_ALERTS_DIR=/monitor-alerts
+    volumes:
+      - /home/s903/caia-platform/monitor-alerts:/monitor-alerts

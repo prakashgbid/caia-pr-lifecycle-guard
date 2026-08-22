@@ -1,0 +1,21 @@
+# Control-plane app manifest — read by .github/workflows/dod-gate.yml to
+# scope which DoD test-evidence types are required (STOL-1181 exemption widen).
+name: caia-pr-lifecycle-guard
+type: control-plane
+description: >
+  Backend PR branch-lifecycle enforcement service. No UI — browser/functional/
+  a11y/cwv evidence does not apply.
+test_types:
+  - unit
+  - integration
+
+# SF-99a (STOL-9901, 2026-08-21): infrastructure changes to this
+# control-plane app (Dockerfile, docker-compose*, deploy*.sh, terraform,
+# k8s manifests, infra*/) additionally require SAST+DAST evidence on top of
+# the base unit+integration requirement above. Enforced in code by
+# caia-dod-gate/app/rules.py::_touches_infra_files (canonical) and mirrored
+# in rules/dod_gate.rego -- this block documents the policy per app; it is
+# not parsed at request time (single-source-of-truth stays in code).
+infra_test_types:
+  - sast
+  - dast

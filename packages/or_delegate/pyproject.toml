@@ -1,0 +1,13 @@
+[project]
+name = "or-delegate"
+version = "0.1.0"
+description = "STOL-1162 — route bulk subagent work to OpenRouter free-tier models via the LiteLLM proxy"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.24"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["or_delegate*"]
